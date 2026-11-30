@@ -10,7 +10,7 @@
                 <h2>LiFE Parental Control</h2>
                 <div class="lock-card-phase">
                     <p>{{ daemonSetupMsg }}</p>
-                    <p v-if="daemonSetupError" class="text-danger small">{{ daemonSetupError }}</p>
+                    <p v-if="daemonSetupError" class="text-danger small" style="white-space: pre-line">{{ daemonSetupError }}</p>
                     <div v-if="!daemonSetupError" class="d-flex justify-content-center mt-3">
                         <div class="spinner-border spinner-border-sm text-secondary" role="status" />
                     </div>
@@ -269,7 +269,7 @@ async function runDaemonSetup() {
 
     const result = await window.api.daemon.serviceControl({ action: 'install' })
     if (result?.error) {
-        daemonSetupError.value = result.error
+        daemonSetupError.value = result.reason === 'node_missing' ? t('app.nodeMissing') : result.error
         return
     }
 

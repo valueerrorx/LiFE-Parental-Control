@@ -508,7 +508,7 @@ async function onDaemonControl(action) {
     const r = await window.api.daemon.serviceControl({ action })
     daemonCtrlBusy.value = false
     if (r?.error) {
-        daemonCtrlMsg.value = r.error
+        daemonCtrlMsg.value = r.reason === 'node_missing' ? t('app.nodeMissing') : r.error
         daemonCtrlError.value = true
     } else {
         daemonCtrlMsg.value = action === 'install'

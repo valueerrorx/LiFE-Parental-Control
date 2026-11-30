@@ -19,6 +19,9 @@ import { ensureManagementLinuxUidPersistedOnDisk, ensureSchoolTimesPersistedOnDi
 
 const execFileAsync = promisify(execFile)
 
+// Fallback text; renderer shows a translated hint for reason 'node_missing'
+const NODE_MISSING_ERROR = '/usr/bin/node nicht gefunden — Node.js installieren (openSUSE: sudo zypper install nodejs-default).'
+
 // Set true to re-enable CDN fetch + hosts apply on startup (can be slow / block main when persist runs).
 const RUN_STARTUP_HAGEZI_SYNC = false
 
@@ -183,6 +186,12 @@ export function registerHeavyIpc(ipcMain, { appConfigDir, getMainWindow }) {
                 return { error: `Install-Script nicht gefunden: ${installScriptSrc}` }
             }
 
+            // Daemon unit needs /usr/bin/node; skip pkexec and tell the user instead
+            try { fs.accessSync('/usr/bin/node', fs.constants.X_OK) } catch {
+                console.error('[LiFE serviceControl/install] /usr/bin/node missing')
+                return { error: NODE_MISSING_ERROR, reason: 'node_missing' }
+            }
+
             // AppImage FUSE mounts (/tmp/.mount_*) are not accessible by root (squashfuse mounts without allow_root).
             // Script is staged to /tmp/ (user-writable) — polkit rule matches by script name, not path.
             const tmpScript = '/tmp/life-parental-install'
@@ -279,6 +288,7 @@ export function registerHeavyIpc(ipcMain, { appConfigDir, getMainWindow }) {
                 return { ok: true }
             } catch (e) {
                 console.error(`[LiFE serviceControl/install] pkexec FAILED code=${e.code} signal=${e.signal} stderr=${e.stderr?.trim()} message=${e.message}`)
+                if (e.code === 3) return { error: NODE_MISSING_ERROR, reason: 'node_missing' }
                 // 127 also covers pkexec exec errors after successful auth -> surface stderr
                 if (e.code === 126 || e.code === 127) return { error: e.stderr?.trim() || 'Authentifizierung fehlgeschlagen oder abgebrochen.' }
                 return { error: e.message }

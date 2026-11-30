@@ -90,7 +90,8 @@
     "daemonRetry": "Try again",
     "passwordGateChecking": "Checking parent password status …",
     "passwordGateDaemonError": "Cannot reach the system service. The parent password cannot be verified without it.",
-    "passwordGateNodeHint": "The system service needs Node.js installed (as /usr/bin/node, e.g. your distro's nodejs or node package). Without it the service will not start — see journalctl -u parental-control.service."
+    "passwordGateNodeHint": "The system service needs Node.js installed (as /usr/bin/node, e.g. your distro's nodejs or node package). Without it the service will not start — see journalctl -u parental-control.service.",
+    "nodeMissing": "Node.js is missing (/usr/bin/node). The system service cannot start without Node.js.\nInstall it in a terminal, then click “Try again”:\nopenSUSE: sudo zypper install nodejs-default\nDebian/Ubuntu: sudo apt install nodejs\nFedora: sudo dnf install nodejs\nArch: sudo pacman -S nodejs"
   },
   "dashboard": {
     "title": "Dashboard",

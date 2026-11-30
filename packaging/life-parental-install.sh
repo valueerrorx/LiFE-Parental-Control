@@ -19,6 +19,12 @@ if [ -z "$RES_BASE" ]; then
     exit 1
 fi
 
+# Daemon unit runs /usr/bin/node; abort before installing a service that cannot start
+if [ ! -x /usr/bin/node ]; then
+    echo "life-parental-install: NODE_MISSING /usr/bin/node not found - install Node.js (openSUSE: zypper install nodejs-default, Debian/Ubuntu: apt install nodejs, Fedora: dnf install nodejs)" >&2
+    exit 3
+fi
+
 # --- Daemon JS files ---
 DAEMON_SRC="$RES_BASE/daemon"
 if [ ! -d "$DAEMON_SRC" ]; then
