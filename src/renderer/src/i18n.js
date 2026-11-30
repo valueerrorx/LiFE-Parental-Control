@@ -2,7 +2,9 @@ import { createI18n } from 'vue-i18n'
 import en from '@lang/en.json'
 import de from '@lang/de.json'
 
-const savedLocale = localStorage.getItem('life-parental-locale') || 'de'
+// Saved choice wins, else system language (de* -> de, rest -> en)
+const savedLocale = localStorage.getItem('life-parental-locale')
+    || (String(navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en')
 
 export const i18n = createI18n({
     legacy: false,
