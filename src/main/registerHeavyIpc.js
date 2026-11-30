@@ -270,7 +270,8 @@ export function registerHeavyIpc(ipcMain, { appConfigDir, getMainWindow }) {
 
                 console.log(`[LiFE serviceControl/install] resources staged to ${tmpResBase}, spawning pkexec...`)
                 console.log(`[LiFE serviceControl/pkexec-env] DBUS=${process.env.DBUS_SESSION_BUS_ADDRESS} DISPLAY=${process.env.DISPLAY} WAYLAND=${process.env.WAYLAND_DISPLAY} XDG_RUNTIME=${process.env.XDG_RUNTIME_DIR}`)
-                const { stdout, stderr } = await execFileAsync('pkexec', [tmpScript, tmpResBase, app.getVersion()], { timeout: 120_000 })
+                // Run via interpreter: root only reads the script (SELinux denies exec of user_tmp_t, /tmp may be noexec)
+                const { stdout, stderr } = await execFileAsync('pkexec', ['/bin/bash', tmpScript, tmpResBase, app.getVersion()], { timeout: 120_000 })
                 console.log(`[LiFE serviceControl/install] pkexec OK stdout=${stdout?.trim()} stderr=${stderr?.trim()}`)
                 console.log('[LiFE serviceControl/install] waiting for daemon reconnect...')
                 await waitForDaemonConnect(25_000)
@@ -278,7 +279,8 @@ export function registerHeavyIpc(ipcMain, { appConfigDir, getMainWindow }) {
                 return { ok: true }
             } catch (e) {
                 console.error(`[LiFE serviceControl/install] pkexec FAILED code=${e.code} signal=${e.signal} stderr=${e.stderr?.trim()} message=${e.message}`)
-                if (e.code === 126 || e.code === 127) return { error: 'Authentifizierung fehlgeschlagen oder abgebrochen.' }
+                // 127 also covers pkexec exec errors after successful auth -> surface stderr
+                if (e.code === 126 || e.code === 127) return { error: e.stderr?.trim() || 'Authentifizierung fehlgeschlagen oder abgebrochen.' }
                 return { error: e.message }
             } finally {
                 try { fs.unlinkSync(tmpScript) } catch { /* ignore */ }

@@ -149,6 +149,13 @@ touch /var/log/life-parental/daemon.log
 touch /var/log/life-parental/activity.json
 chmod 0644 /var/log/life-parental/daemon.log /var/log/life-parental/activity.json
 
+# --- SELinux: relabel installed files (no-op without restorecon) ---
+if command -v restorecon >/dev/null 2>&1; then
+    restorecon -R "$DAEMON_LIB" "$CONFIG_DIR" "$SYSTEMD_UNIT" /var/log/life-parental \
+        /usr/bin/life-parental-lockdown /usr/bin/life-parental-unlock \
+        "$NM_DISPATCHER_DST" /etc/polkit-1/rules.d/"$POLKIT_RULE_NAME" >/dev/null 2>&1 || true
+fi
+
 # --- Enable and start the daemon ---
 systemctl daemon-reload
 systemctl enable parental-control.service

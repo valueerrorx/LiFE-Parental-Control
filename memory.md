@@ -138,5 +138,8 @@ Kiosk: merges into `/etc/xdg/kdeglobals` — strips prior LiFE sections (`[KDE A
 - **App monitor `processName` order bug**: `parseDesktopFile` used `desktopExecResolvedProcessName || execLineToProcessName`, so symlink starters (`sh`) won over `sh -c`/flatpak/electron unwrap → universal `pgrep -x sh` false positives and per-app minutes ≈ session time. **Fix**: `execLineToProcessName` first, symlink basename fallback. **Ops**: restart daemon to rebuild `app-monitor-catalog.json`; same-day `app-usage-*.json` may still carry bogus totals until rollover or manual delete.
 - **App monitor interpreter storm**: Many `.desktop` use `python3`/`bash`/`electron` as comm; candidate list tried that before app-specific stems → any running interpreter matched hundreds of catalog ids. **Fix**: skip bare-interpreter `pgrep -x` when there are no `argvMarkers`; derive markers from `Exec` (script/jar/`-m`/`.asar`) and merge with LibreOffice flags; `appBlockerIpc` parse order aligned with daemon.
 
+## 2026-11-30
+- **Daemon install on SELinux (openSUSE TW)**: `pkexec /tmp/life-parental-install` → exec as root denied (user_tmp_t / noexec /tmp), pkexec code 127 "Error executing … Permission denied". **Fix**: `pkexec /bin/bash <script> …` (read-only, polkit rule still matches `command_line`); install script runs best-effort `restorecon` on installed paths; 126/127 now surfaces pkexec stderr.
+
 ## Open / TODO
 - Session logout + quota **`comm`** edge cases: documented in **README § Troubleshooting** (no code change until reproducible).
